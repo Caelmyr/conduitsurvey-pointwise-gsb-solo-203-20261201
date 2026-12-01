@@ -3,7 +3,7 @@ const dialogue = document.querySelector("#dialog");
 const note = document.querySelector("#notification");
 
 const state = {
-  surveys: [], tools: [], survey: null, capture: null, second: null,
+  surveys: [], tools: [], survey: null, capture: null, second: null, third: null,
   page: "workbench", tool: "joint-rows", layer: "original", shownSide: "first",
   point: null, drawing: false, points: [], secondPoints: [], result: null, url: null,
   saved: null, receipt: null, options: {}, busy: false,
@@ -17,7 +17,8 @@ const find = (selector, root = document) => root.querySelector(selector);
 const code = value => encodeURIComponent(value);
 const currentTool = () => state.tools.find(item => item.key === state.tool);
 const surveyURL = () => "/api/surveys/" + code(state.survey.id);
-const stageCapture = () => shots().find(shot => shot.id === (state.shownSide === "second" ? state.second : state.capture));
+const stageCapture = () => shots().find(shot => shot.id === (
+  state.shownSide === "second" ? state.second : state.shownSide === "third" ? state.third : state.capture));
 const baseShot = () => shots().find(shot => shot.id === state.capture);
 const shots = () => state.survey?.captures || [];
 
@@ -63,6 +64,7 @@ function clearResult() {
 function clearTrace() {
   state.points = [];
   state.secondPoints = [];
+  state.thirdPoints = [];
   state.shownSide = "first";
   state.drawing = false;
 }
@@ -71,6 +73,7 @@ function resetSource(shot) {
   clearTrace();
   clearResult();
   state.capture = shot;
+  state.third = null;
   const current = baseShot();
   const opposite = shots().find(item => item.id !== shot && item.run_id !== current?.run_id &&
     item.geometry.role === "wall" && Math.abs(item.geometry.station_mm - current?.geometry.station_mm) < 100);
@@ -154,15 +157,20 @@ function sourceCard() {
   const capture = stageCapture();
   const tool = currentTool();
   const pairControl = tool?.source === "pair" && state.second;
+  const tripleControl = tool?.source === "triple" && state.second && state.third;
   if (!capture) return `<section class="card card-body"><h2>Source photograph</h2><p class="muted">Import a wall image into an inspection run.</p></section>`;
   const base = surveyURL() + "/captures/" + code(capture.id);
   const geo = capture.geometry;
+  const sideButtons = tripleControl
+    ? controls([["first", "Photo A"], ["second", "Photo B"], ["third", "Photo C"]], "side", state.shownSide)
+    : pairControl
+      ? controls([["first", "First photo"], ["second", "Second photo"]], "side", state.shownSide) : "";
   return `<section class="card source-card" aria-labelledby="source-title">
     <div class="card-title"><h2 id="source-title">${attr(geo.title)}</h2>
       <span class="badge">${attr(display(capture.source.width))} × ${attr(display(capture.source.height))}</span></div>
     <div class="view-bar">
       <div class="actions" aria-label="Image layers">${controls([["original", "Original"], ["support", "Support"], ["luminance", "Luminance"]], "layer", state.layer)}</div>
-      ${pairControl ? '<div class="actions" aria-label="Source side">' + controls([["first", "First photo"], ["second", "Second photo"]], "side", state.shownSide) + "</div>" : ""}
+      ${sideButtons ? `<div class="actions" aria-label="Source side">${sideButtons}</div>` : ""}
     </div>
     <div class="canvas-stage"><div class="image-wrap">
       <img id="source-image" src="${base}/image?layer=${code(state.layer)}" alt="Original inspection view of ${attr(geo.title)}">
@@ -186,6 +194,31 @@ function toolSelector() {
 
 function isDrawable(kind) {
   return ["polygon", "trace", "markers", "markers-polygon", "reference-edge", "dimension-points", "scale-spans"].includes(kind);
+}
+
+function triplePhotoSelectors() {
+  const available = shots().filter(item => item.geometry.role !== "reference");
+  const distinct = new Set([state.capture, state.second, state.third].filter(Boolean));
+  if (distinct.size < 3) {
+    for (const shot of available) {
+      if (!distinct.has(shot.id)) {
+        if (!state.capture) state.capture = shot.id;
+        else if (!state.second) state.second = shot.id;
+        else state.third = shot.id;
+        distinct.add(shot.id);
+      }
+      if (distinct.size >= 3) break;
+    }
+  }
+  const pick = (chosen, exclude) => selectEntries(
+    available.filter(item => !exclude.includes(item.id)), chosen, item => item.geometry.title);
+  return `<label><span class="label">Photo A · entry zero</span><select id="triple-a">
+      ${pick(state.capture, [state.second, state.third].filter(Boolean))}</select></label>
+    <label><span class="label">Photo B</span><select id="triple-b">
+      ${pick(state.second, [state.capture, state.third].filter(Boolean))}</select></label>
+    <label><span class="label">Photo C</span><select id="triple-c">
+      ${pick(state.third, [state.capture, state.second].filter(Boolean))}</select></label>
+    <p class="field-hint">Enter board pairs, legacy ledger points and board witness points as JSON in Additional settings.</p>`;
 }
 
 function drawingHelp(kind) {
@@ -226,6 +259,7 @@ function toolPanel() {
       ${tool.source === "pair" ? `<label><span class="label">Second photo</span><select id="second-choice">
         ${selectEntries(shots().filter(item => item.id !== state.capture && item.geometry.role !== "reference"),
           state.second, item => item.geometry.title)}</select></label>` : ""}
+      ${tool.source === "triple" ? triplePhotoSelectors() : ""}
       ${tool.source === "run" && capture ? `<label><span class="label">Coverage source</span>
         <select data-option name="coverage_source"><option value="run"${selected(local.coverage_source || "run", "run")}>Current run</option>
           <option value="photo"${selected(local.coverage_source, "photo")}>Current photo</option></select></label>` : ""}
@@ -389,7 +423,8 @@ function paintStage() {
   canvas.height = image.naturalHeight;
   const context = canvas.getContext("2d");
   const kind = currentTool()?.input;
-  const points = state.shownSide === "second" ? state.secondPoints : state.points;
+  const points = state.shownSide === "second" ? state.secondPoints
+    : state.shownSide === "third" ? (state.thirdPoints ||= []) : state.points;
   if (points.length) {
     context.strokeStyle = "#a6f5db";
     context.fillStyle = "#a6f5db";
@@ -438,7 +473,8 @@ async function probeSource([x, y], shot) {
 
 function addPoint(xy) {
   const kind = currentTool()?.input;
-  const list = state.shownSide === "second" ? state.secondPoints : state.points;
+  const list = state.shownSide === "second" ? state.secondPoints
+    : state.shownSide === "third" ? (state.thirdPoints ||= []) : state.points;
   if (kind === "reference-edge" && list.length >= 2) list.shift();
   if (list.length >= 18) throw new Error("Use at most 18 marked points.");
   list.push(xy);
@@ -484,7 +520,16 @@ function attachStage() {
 
 async function probeReading([x, y]) {
   const id = state.saved.id;
-  const physical = state.saved.coordinates.kind === "pipe-wall";
+  const kind = state.saved.coordinates.kind;
+  if (kind === "triple-board") {
+    const shot = stageCapture();
+    const photo = state.shownSide === "second" ? "B" : state.shownSide === "third" ? "C" : "A";
+    const response = await json(surveyURL() + "/readings/" + code(id) + "/probe", { photo, x, y });
+    const element = find("#stored-point");
+    if (element) element.textContent = `${photo} · ` + pointText(response.point);
+    return;
+  }
+  const physical = kind === "pipe-wall";
   const raw = physical ? { column: x, row: y } : { x, y };
   const response = await json(surveyURL() + "/readings/" + code(id) + "/probe", raw);
   const element = find("#stored-point");
@@ -548,6 +593,13 @@ function readOptions() {
   if (tool.source === "pair") {
     if (!state.second || state.capture === state.second) throw new Error("Choose two different sources.");
     body.capture_ids.push(state.second);
+  }
+  if (tool.source === "triple") {
+    const ids = [state.capture, state.second, state.third];
+    if (ids.some(id => !id) || new Set(ids).size !== 3) {
+      throw new Error("Choose three distinct photos for the repeat-point board (A, B, C).");
+    }
+    body.capture_ids = ids;
   }
   if (tool.source === "run" && local.coverage_source !== "photo") {
     body.run_id = baseShot().run_id;
@@ -926,6 +978,12 @@ app.addEventListener("change", event => {
     state.tool = element.value; clearResult(); clearTrace(); render();
   } else if (element.id === "second-choice") {
     state.second = element.value; clearResult(); clearTrace(); render();
+  } else if (element.id === "triple-a") {
+    state.capture = element.value; clearResult(); clearTrace(); render();
+  } else if (element.id === "triple-b") {
+    state.second = element.value; clearResult(); render();
+  } else if (element.id === "triple-c") {
+    state.third = element.value; clearResult(); render();
   }
 });
 

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from . import fieldkit, measure, packets, trace_compare, wallmap
+from . import fieldkit, measure, packets, trace_compare, triple_board, wallmap
 from .artifacts import arrays_in, result_assets, review_pdf, verify_attachments
 from .demo import DEMO_LABEL, built_in
 from .geometry import Placement
@@ -222,6 +222,8 @@ class Desk:
             arrays = arrays_in(asset.raw)
             return trace_compare.sample_witness(reading, arrays, fields,
                                                 lambda shot, p: self.native(pipe_id, shot, p))
+        if info.get("kind") == "triple-board":
+            return self.triple_board_probe(pipe_id, reading, fields)
         main = info.get("capture_id")
         if main is None:
             raise InputError("This reading has no source point coordinate system.")
@@ -243,6 +245,24 @@ class Desk:
         if not (0 <= px < src.placement.width and 0 <= py < src.placement.height):
             return {"primary": point, "secondary": None, "reason": "Second photo has no image at this point."}
         return {"primary": point, "secondary": measure.point_read(src, {"x": px, "y": py})}
+
+    def triple_board_probe(self, pipe_id, reading, fields):
+        info = reading["coordinates"]
+        capture_ids = info["capture_ids"]
+        photo_keys = info.get("photo_keys", ["A", "B", "C"])
+        requested = fields.get("photo", "B")
+        if requested not in photo_keys:
+            raise InputError("Choose photo A, B or C for the board point witness.")
+        shot = capture_ids[photo_keys.index(requested)]
+        if "station_mm" in fields and "clock_deg" in fields:
+            station = float(fields["station_mm"])
+            clock = float(fields["clock_deg"]) % 360
+            source = self.capture(pipe_id, shot)
+            point = triple_board.board_probe(source, station, clock)
+            return {"photo": requested, "point": point}
+        x = integer(fields.get("x"), "Source column", 0, 100000)
+        y = integer(fields.get("y"), "Source row", 0, 100000)
+        return {"photo": requested, "point": self.native(pipe_id, shot, {"x": x, "y": y})}
 
     def decision(self, pipe, key, raw):
         fields = mapping(raw, "Review decision")

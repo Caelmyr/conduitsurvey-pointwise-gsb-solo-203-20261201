@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import acquisition, calibration, measure, trace_compare, wallmap
+from . import acquisition, calibration, measure, trace_compare, triple_board, wallmap
 from .imaging import colour, contours, optical_quality, quality, registration, texture
 from .imaging.render import histogram_review, result_image
 from .imaging.values import InputError, mapping, record_id, sequence
@@ -147,6 +147,14 @@ def camera_alignment(ctx):
     return adapt_generic(ctx, registration.registration_report, "fit_markers", pair=True)
 
 
+def repeat_board(ctx):
+    return triple_board.build_board(ctx)
+
+
+def board_witness(ctx):
+    return triple_board.check_board_witness(ctx)
+
+
 def aligned_luminance(ctx):
     return adapt_generic(ctx, registration.paired_light, "fit_markers", palette="icefire", overlay="warm", pair=True)
 
@@ -198,6 +206,10 @@ for tool in (
     Tool("repeat-colour", "Repeat wall colour", "Repeat inspection", "pair", "wall",
          (*WALL_OPTIONS, O("delta_e", "Colour difference threshold", 5)), wallmap.colour_comparison),
     Tool("registration", "Camera registration", "Repeat inspection", "pair", "markers", ALIGN_OPTIONS, camera_alignment),
+    Tool("repeat-board", "Three-photo repeat-point board", "Repeat inspection", "triple", "board-pairs",
+         (O("clock_band_deg", "Clock band tolerance · °", 2.0),), repeat_board),
+    Tool("board-witness", "Physical scale witness · board check", "Repeat inspection", "single", "board-witness",
+         (O("witness_radius_mm", "Witness radius · mm", 2.1),), board_witness),
     Tool("camera-overlay", "Registered layer overlay", "Repeat inspection", "pair", "markers",
          (*ALIGN_OPTIONS, O("weight", "Second layer opacity", .5)), check_overlay),
     Tool("paired-luminance", "Registered light difference", "Repeat inspection", "pair", "markers-polygon",
@@ -248,11 +260,13 @@ def lookup(code):
 def request_data(raw):
     body = mapping(raw, "Measurement request")
     tool = lookup(body.get("operation"))
-    captures = [record_id(x, "capture") for x in sequence(body.get("capture_ids", []), "Source photographs", 0, 2)]
+    captures = [record_id(x, "capture") for x in sequence(body.get("capture_ids", []), "Source photographs", 0, 3)]
     if len(set(captures)) != len(captures):
         raise InputError("Choose distinct source photographs.")
-    if tool.source != "run" and len(captures) != (1 if tool.source == "single" else 2):
+    if tool.source not in ("run", "triple") and len(captures) != (1 if tool.source == "single" else 2):
         raise InputError(f"{tool.title} needs {'two' if tool.source == 'pair' else 'one'} source photographs.")
+    if tool.source == "triple" and len(captures) != 3:
+        raise InputError(f"{tool.title} needs three source photographs (entry photo A, then B and C).")
     if tool.source == "run" and len(captures) > 1:
         raise InputError("Choose one source photograph or a complete run.")
     run = body.get("run_id")

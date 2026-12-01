@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConduitSurvey · Pipe wall inspection</title>
+  <link rel="stylesheet" href="/static/desk.css">
+  <script type="module" src="/static/desk.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="/" aria-label="ConduitSurvey home"><span class="brand-icon" aria-hidden="true"></span><strong>Conduit<span>Survey</span></strong></a>
+    <nav aria-label="Workspace views" id="navigation">
+      <button data-page="workbench" aria-current="page">Workbench</button>
+      <button data-page="saved">Saved readings</button>
+      <button data-page="packets">Packet desk</button>
+    </nav>
+    <div id="workspace-note">Local inspection library</div>
+  </header>
+  <main id="app"><p class="loading">Opening the inspection library…</p></main>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="notification" role="status" aria-live="polite"></div>
+</body>
+</html>

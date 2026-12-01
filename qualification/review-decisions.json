@@ -1,0 +1,170 @@
+{
+  "card": {
+    "reading_id": "ccf7df4c5eaa4572a115ff263bf0cac1",
+    "title": "签发卡 CS-RES-CARD-20314-01 · 工作窗原行10–85 · 全窗法向小叶集（上限3.10mm）",
+    "operation": "qualification-card",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "签发卡 CS-RES-CARD-20314-01 经八条 Optical edge resolution 原靶读数（±0.10mm）椭圆相容核证后签发：唯一工作窗为连续原行10–85（上带10–55+下带56–85）。两带均存在共同实在正定椭圆（相容集det下界>0）。3.10mm鲁棒门槛：上带全法向最坏≤2.799；下带仅小叶角域[131.558,180]∪[0,7.066]全椭圆过线（0°最坏2.727、135°最坏2.919），45°/90°最坏4.821/4.876不过。卡承诺全窗法向=该小叶集；上带行10–55内任意方向痕按上带椭圆逐段核证。暂缓穿下带的45/90类斜痕、窗外行0–9/86–95及缺罩缺证段。试收：跨窗0°干净痕 confirmed；上窗45°斜痕 confirmed；(72,63)独立罩版 needs-revisit 点回缺处。",
+        "created_at": "2026-12-01T17:50:51+00:00"
+      }
+    ]
+  },
+  "edge#1-theta0": {
+    "reading_id": "86e0ed4940fa44c18eadeaf4826344dd",
+    "title": "边宽读数 #1 · 上窗(原行10-55) · 法向0° · 存档 2.627 mm",
+    "operation": "edge-reference",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "Optical edge resolution 普通单边读数复核：上窗(原行10-55) 视带、法向 0°（0°沿轴向，90°沿顺时针壁面，两实尺均 1 mm/px）。题给/存档边宽 2.627 mm，本班允许测宽误差 ±0.10 mm；用本工作台 edge-reference 工具在保留原照上按同一边靶重跑，回读 2.631 mm，偏差在 ±0.10 内，直边两侧均有原像支撑（采样与参考条带齐全）。该读数进入本班椭圆相容与 3.10 mm 门槛计算。",
+        "created_at": "2026-12-01T17:47:37+00:00"
+      }
+    ]
+  },
+  "edge#2-theta45": {
+    "reading_id": "2cb3a1075ad745f092a127f14e7c188f",
+    "title": "边宽读数 #2 · 上窗(原行10-55) · 法向45° · 存档 2.695 mm",
+    "operation": "edge-reference",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "Optical edge resolution 普通单边读数复核：上窗(原行10-55) 视带、法向 45°（0°沿轴向，90°沿顺时针壁面，两实尺均 1 mm/px）。题给/存档边宽 2.695 mm，本班允许测宽误差 ±0.10 mm；用本工作台 edge-reference 工具在保留原照上按同一边靶重跑，回读 2.694 mm，偏差在 ±0.10 内，直边两侧均有原像支撑（采样与参考条带齐全）。该读数进入本班椭圆相容与 3.10 mm 门槛计算。",
+        "created_at": "2026-12-01T17:47:37+00:00"
+      }
+    ]
+  },
+  "edge#3-theta90": {
+    "reading_id": "783ec17151114f818129bb6bac70a5c1",
+    "title": "边宽读数 #3 · 上窗(原行10-55) · 法向90° · 存档 2.627 mm",
+    "operation": "edge-reference",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "Optical edge resolution 普通单边读数复核：上窗(原行10-55) 视带、法向 90°（0°沿轴向，90°沿顺时针壁面，两实尺均 1 mm/px）。题给/存档边宽 2.627 mm，本班允许测宽误差 ±0.10 mm；用本工作台 edge-reference 工具在保留原照上按同一边靶重跑，回读 2.642 mm，偏差在 ±0.10 内，直边两侧均有原像支撑（采样与参考条带齐全）。该读数进入本班椭圆相容与 3.10 mm 门槛计算。",
+        "created_at": "2026-12-01T17:47:37+00:00"
+      }
+    ]
+  },
+  "edge#4-theta135": {
+    "reading_id": "a4a4a29781d043178dab03f623b474d1",
+    "title": "边宽读数 #4 · 上窗(原行10-55) · 法向135° · 存档 2.695 mm",
+    "operation": "edge-reference",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "Optical edge resolution 普通单边读数复核：上窗(原行10-55) 视带、法向 135°（0°沿轴向，90°沿顺时针壁面，两实尺均 1 mm/px）。题给/存档边宽 2.695 mm，本班允许测宽误差 ±0.10 mm；用本工作台 edge-reference 工具在保留原照上按同一边靶重跑，回读 2.691 mm，偏差在 ±0.10 内，直边两侧均有原像支撑（采样与参考条带齐全）。该读数进入本班椭圆相容与 3.10 mm 门槛计算。",
+        "created_at": "2026-12-01T17:47:37+00:00"
+      }
+    ]
+  },
+  "edge#5-theta0": {
+    "reading_id": "64644f4a42684107a5ce6b79b170256d",
+    "title": "边宽读数 #5 · 下窗(原行56-85) · 法向0° · 存档 2.627 mm",
+    "operation": "edge-reference",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "Optical edge resolution 普通单边读数复核：下窗(原行56-85) 视带、法向 0°（0°沿轴向，90°沿顺时针壁面，两实尺均 1 mm/px）。题给/存档边宽 2.627 mm，本班允许测宽误差 ±0.10 mm；用本工作台 edge-reference 工具在保留原照上按同一边靶重跑，回读 2.631 mm，偏差在 ±0.10 内，直边两侧均有原像支撑（采样与参考条带齐全）。该读数进入本班椭圆相容与 3.10 mm 门槛计算。",
+        "created_at": "2026-12-01T17:47:37+00:00"
+      }
+    ]
+  },
+  "edge#6-theta45": {
+    "reading_id": "509db95dc3cc48dbbca1b963910f0eb6",
+    "title": "边宽读数 #6 · 下窗(原行56-85) · 法向45° · 存档 4.721 mm",
+    "operation": "edge-reference",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "Optical edge resolution 普通单边读数复核：下窗(原行56-85) 视带、法向 45°（0°沿轴向，90°沿顺时针壁面，两实尺均 1 mm/px）。题给/存档边宽 4.721 mm，本班允许测宽误差 ±0.10 mm；用本工作台 edge-reference 工具在保留原照上按同一边靶重跑，回读 4.717 mm，偏差在 ±0.10 内，直边两侧均有原像支撑（采样与参考条带齐全）。该读数进入本班椭圆相容与 3.10 mm 门槛计算。",
+        "created_at": "2026-12-01T17:47:37+00:00"
+      }
+    ]
+  },
+  "edge#7-theta90": {
+    "reading_id": "fafab4a102ab4525bc01426eebd1bada",
+    "title": "边宽读数 #7 · 下窗(原行56-85) · 法向90° · 存档 4.776 mm",
+    "operation": "edge-reference",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "Optical edge resolution 普通单边读数复核：下窗(原行56-85) 视带、法向 90°（0°沿轴向，90°沿顺时针壁面，两实尺均 1 mm/px）。题给/存档边宽 4.776 mm，本班允许测宽误差 ±0.10 mm；用本工作台 edge-reference 工具在保留原照上按同一边靶重跑，回读 4.813 mm，偏差在 ±0.10 内，直边两侧均有原像支撑（采样与参考条带齐全）。该读数进入本班椭圆相容与 3.10 mm 门槛计算。",
+        "created_at": "2026-12-01T17:47:37+00:00"
+      }
+    ]
+  },
+  "edge#8-theta135": {
+    "reading_id": "6a2d11a56b9e47b7a54b56a800371ebe",
+    "title": "边宽读数 #8 · 下窗(原行56-85) · 法向135° · 存档 2.819 mm",
+    "operation": "edge-reference",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "Optical edge resolution 普通单边读数复核：下窗(原行56-85) 视带、法向 135°（0°沿轴向，90°沿顺时针壁面，两实尺均 1 mm/px）。题给/存档边宽 2.819 mm，本班允许测宽误差 ±0.10 mm；用本工作台 edge-reference 工具在保留原照上按同一边靶重跑，回读 2.818 mm，偏差在 ±0.10 内，直边两侧均有原像支撑（采样与参考条带齐全）。该读数进入本班椭圆相容与 3.10 mm 门槛计算。",
+        "created_at": "2026-12-01T17:47:37+00:00"
+      }
+    ]
+  },
+  "trial-A-clean": {
+    "reading_id": "08f4ebdd2b9f4cb08bf9e3665bf3e0d4",
+    "title": "试收核证 A · 跨窗直痕 (72,18)→(72,76) 法向0° · 干净新原照",
+    "operation": "transect",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "按签发卡 CS-RES-CARD-20314-01 逐段核证：(72,18)→(72,76) 沿原行方向，物理边法向0°（轴向）；行18–55属上视带、行56–76属下视带。两带所有相容椭圆下0°最坏边宽均2.727mm≤3.10。transect 59/59点实测58.0mm、无未见间隔，原像两侧连续实见、无独立罩/出框。整条在卡的同一次放行范围且原像实见 → 确认可量（confirmed）。",
+        "created_at": "2026-12-01T17:50:51+00:00"
+      }
+    ]
+  },
+  "trial-B-upper-oblique": {
+    "reading_id": "e460b752395f4d2eb3c1c029039bb13e",
+    "title": "试收核证 B · 上窗斜痕 (32,53)→(48,37) 法向45°",
+    "operation": "transect",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "confirmed",
+        "reviewer": "本班分辨资格核验员",
+        "note": "按卡 CS-RES-CARD-20314-01 逐段核证：(32,53)→(48,37) 位移(+16,-16)，切线-45°，物理边法向45°；全线原行37–53，仅穿过上视带（10–55）。按‘按实际穿过视带核证’，上带45°在所有相容椭圆下最坏2.795mm≤3.10（上带全法向鲁棒最坏2.799）；transect 24/24点实测22.627mm，原像实见 → 确认可量（confirmed）。此为上带局部方向资格，不外推到穿过下带的45°痕（下带45°最坏4.821，已列暂缓）。",
+        "created_at": "2026-12-01T17:50:51+00:00"
+      }
+    ]
+  },
+  "trial-A-masked": {
+    "reading_id": "7ae3d17652f04ebdbb1d867eedc91365",
+    "title": "试收核证 A' · 跨窗直痕同线 · (72,63) 独立罩版",
+    "operation": "transect",
+    "decisions": [
+      {
+        "ordinal": 1,
+        "status": "needs-revisit",
+        "reviewer": "本班分辨资格核验员",
+        "note": "按卡核证 A'：线 (72,18)→(72,76) 与 A 同，法向0°、全行在窗10–85内且0°两带鲁棒合格，无明确越界。但本版原照RGB不变而 (72,63) 被独立支持罩遮住（同尺寸灰度罩，13像素、半径约2.2px）；transect 实测54/59点，沿程42.5–47.5mm（对应原行约61–65，中心即(72,63)）为5mm unseen 间隔，该处原像支持缺失。依规则不判越界退回，记 needs-revisit 待核并点回缺处 (72,63)：请补无独立罩原照或核验罩图来源后重开此读数复核，缺证段暂不可量。",
+        "created_at": "2026-12-01T17:50:51+00:00"
+      }
+    ]
+  }
+}

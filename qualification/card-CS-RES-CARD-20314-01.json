@@ -1,0 +1,430 @@
+{
+  "card_id": "CS-RES-CARD-20314-01",
+  "title": "ConduitSurvey 内窥相机本班分辨资格签发卡",
+  "issued_at": "2026-12-01T17:50:51+00:00",
+  "shift": "2026-12-01 本班",
+  "reviewer": "本班分辨资格核验员",
+  "status": "signed",
+  "mount_rule": "相机架一次只装一张签发卡；本卡是该架本班唯一卡，不拼接多张卡的合格权。",
+  "survey_pipe_id": "c98f588d8e8046de92ff69f3e4b60ff3",
+  "run_id": "730290407a3d41eabdb1e0e30058b622",
+  "target_capture_id": "5a5b31868e1343468baa52ad5dec9111",
+  "new_photo_capture_id": "1f4b7a8788c34324b86bad615006b688",
+  "masked_photo_capture_id": "f732e37f5b6f410f8523c2cf6b21d135",
+  "calibration": {
+    "image_size_px": [
+      96,
+      96
+    ],
+    "axial_mm_per_px": 1.0,
+    "clockwise_wall_mm_per_px": 1.0,
+    "convention": "检测器 x=列=轴向（0°法向沿+x）；y=行=顺时针壁面（90°法向沿+y）；无反向。",
+    "geometry_note": "调查几何取 axial_span=96mm/96列；直径96/pi mm、arc=360°，使沿壁尺亦为1mm/px。"
+  },
+  "limit_edge_width_mm": 3.1,
+  "measurement_error_tolerance_mm": 0.1,
+  "working_window": {
+    "kind": "single_continuous_original_row_range",
+    "row_start_inclusive": 10,
+    "row_end_inclusive": 85,
+    "span_rows": 76,
+    "view_bands": [
+      {
+        "name": "upper",
+        "label": "上窗",
+        "rows_inclusive": [
+          10,
+          55
+        ]
+      },
+      {
+        "name": "lower",
+        "label": "下窗",
+        "rows_inclusive": [
+          56,
+          85
+        ]
+      }
+    ],
+    "maximality": "两带相邻连续且都有共同椭圆解释，0°法向跨两带鲁棒合格，故窗取靶料覆盖的最长连续范围10-85；原行0-9与86-95无靶料/读数支撑，不纳入。"
+  },
+  "ellipse_model": {
+    "equation": "w(theta)^2 = n(theta)^T Q n(theta), Q=[[a,b],[b,c]] 正定；q0=a, q45=(a+c+2b)/2, q90=c, q135=(a+c-2b)/2；恒等式 q0+q90=q45+q135。",
+    "interval_rule": "每个读数w_i的真平方值限定在[(w_i-0.10)^2,(w_i+0.10)^2]；相容椭圆集=该线性多面体；门槛判定对集内所有Q取线性目标 n^TQn 的LP最大值。",
+    "no_negative_variance": "两带相容集内 det(Q)=ac-b^2 的保守下界分别为 40.49（上）与 76.83（下），均>0，故所有相容椭圆均为实在正定椭圆。"
+  },
+  "band_compatibility": {
+    "upper_rows_10_55": {
+      "common_ellipse_exists": true,
+      "feasible_Q_example": {
+        "a": 6.385729,
+        "b": -0.0,
+        "c": 7.082321,
+        "det": 45.225783
+      },
+      "rigorous_min_det_over_box": 40.487014,
+      "robust_target_widths_mm": {
+        "theta_0": 2.727,
+        "theta_45": 2.795,
+        "theta_90": 2.727,
+        "theta_135": 2.795
+      },
+      "global_robust_worst_over_all_normals_mm": 2.7993,
+      "all_normals_pass": true
+    },
+    "lower_rows_56_85": {
+      "common_ellipse_exists": true,
+      "feasible_Q_example": {
+        "a": 6.385729,
+        "b": 6.98034,
+        "c": 22.360873,
+        "det": 94.065329
+      },
+      "rigorous_min_det_over_box": 76.825477,
+      "robust_target_widths_mm": {
+        "theta_0": 2.727,
+        "theta_45": 4.821,
+        "theta_90": 4.876,
+        "theta_135": 2.919
+      },
+      "certified_normal_roots_deg_mod_180": [
+        7.066389,
+        131.558034
+      ],
+      "certified_normal_set_deg_mod_180": [
+        [
+          131.558034,
+          180.0
+        ],
+        [
+          0.0,
+          7.066389
+        ]
+      ],
+      "conservative_integer_deg_set": [
+        [
+          132,
+          180
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "all_normals_pass": false
+    }
+  },
+  "committed_normals_for_whole_window": {
+    "set_deg_mod_180": [
+      [
+        131.558,
+        180.0
+      ],
+      [
+        0.0,
+        7.066
+      ]
+    ],
+    "conservative_operational_set_integer_deg": [
+      [
+        132,
+        180
+      ],
+      [
+        0,
+        7
+      ]
+    ],
+    "explicit_anchor_normals": {
+      "0_deg": {
+        "robust_max_w_upper_mm": 2.727,
+        "robust_max_w_lower_mm": 2.727,
+        "passes_limit": true
+      },
+      "135_deg": {
+        "robust_max_w_upper_mm": 2.795,
+        "robust_max_w_lower_mm": 2.919,
+        "passes_limit": true
+      }
+    },
+    "guarantee": "集内任一单位法向，在窗内任一经过视带、在所有与八条原靶读数（含±0.10）相容的正定椭圆下，10-90边宽均≤3.10mm。"
+  },
+  "band_local_review_basis": {
+    "rule": "试收/后续痕逐段按物理边法向与该段实际穿过的视带核证；段只穿过某带时用该带椭圆族。",
+    "upper_only": "上视带对全部法向鲁棒放行（最坏2.799mm），故完全位于行10-55内的任意方向细痕可按上带依据核证。",
+    "lower_only": "下视带仅小叶角域放行（同全窗承诺集）。",
+    "cross_band": "跨带段法向必须属于全窗承诺集且每段原像实见。"
+  },
+  "released_scope_summary": "放行：连续原行10-85工作窗；全窗承诺法向为下带小叶角域（含0°与135°靶向）；上视带内行10-55的任意法向细痕按上带椭圆证据可量（含45°斜痕）。",
+  "suspended_work": [
+    "穿过下视带（原行56-85）且法向位于约7.07°–131.56°大轴区间的痕（典型45°/90°）：下带读数4.721/4.776mm，即使取-0.10下限仍为4.621/4.676mm，所有相容椭圆下均远超3.10mm；本班暂缓量取，需重拍/检修光学后重新签卡。",
+    "工作窗之外的原行0-9与86-95：无靶料与读数支撑，落在该处的段不予放行（明确越界退回）。",
+    "存在独立罩/alpha缺失/出框缺证的段：判待核并点回缺处，补齐原像证据前不得确认可量。",
+    "不得把本卡与其他卡/其他班次的合格权拼接；架上仅装本卡。"
+  ],
+  "trial_reviews": [
+    {
+      "case": "trial-A-clean",
+      "trace": {
+        "from": [
+          72,
+          18
+        ],
+        "to": [
+          72,
+          76
+        ]
+      },
+      "physical_normal_deg": 0,
+      "bands_traversed": [
+        "upper_rows_10_55",
+        "lower_rows_56_85"
+      ],
+      "capture_id": "1f4b7a8788c34324b86bad615006b688",
+      "transect": {
+        "length_mm": 58.0,
+        "measured_positions": 59,
+        "total_positions": 59,
+        "unseen_length_mm": 0.0
+      },
+      "robust_max_w_at_normal_mm": {
+        "upper": 2.727,
+        "lower": 2.727
+      },
+      "verdict": "confirmed",
+      "decision_status": "confirmed",
+      "reason": "整条在唯一卡窗行10-85内；法向0°在两带所有相容椭圆下最坏2.727mm≤3.10；transect 59/59点实测58.0mm，原像连续实见、无罩无出框。",
+      "reading_id": "08f4ebdd2b9f4cb08bf9e3665bf3e0d4"
+    },
+    {
+      "case": "trial-B-upper-oblique",
+      "trace": {
+        "from": [
+          32,
+          53
+        ],
+        "to": [
+          48,
+          37
+        ]
+      },
+      "physical_normal_deg": 45,
+      "bands_traversed": [
+        "upper_rows_10_55"
+      ],
+      "capture_id": "1f4b7a8788c34324b86bad615006b688",
+      "transect": {
+        "length_mm": 22.6274,
+        "measured_positions": 24,
+        "total_positions": 24,
+        "unseen_length_mm": 0.0
+      },
+      "robust_max_w_at_normal_mm": {
+        "upper": 2.795,
+        "lower": 4.821
+      },
+      "verdict": "confirmed",
+      "decision_status": "confirmed",
+      "reason": "线段行37-53仅穿过上视带；按实际穿过视带核证，上带45°在所有相容椭圆下最坏2.795mm≤3.10（上带全法向鲁棒最坏2.799mm）；24/24点实测22.627mm，原像实见。该资格不外推到穿下带的45°痕。",
+      "reading_id": "e460b752395f4d2eb3c1c029039bb13e"
+    },
+    {
+      "case": "trial-A-masked",
+      "trace": {
+        "from": [
+          72,
+          18
+        ],
+        "to": [
+          72,
+          76
+        ]
+      },
+      "physical_normal_deg": 0,
+      "bands_traversed": [
+        "upper_rows_10_55",
+        "lower_rows_56_85"
+      ],
+      "capture_id": "f732e37f5b6f410f8523c2cf6b21d135",
+      "mask_anchor": [
+        72,
+        63
+      ],
+      "transect": {
+        "length_mm": 58.0,
+        "measured_length_mm": 53.0,
+        "measured_positions": 54,
+        "total_positions": 59,
+        "unseen_length_mm": 5.0,
+        "visibility_intervals": 3
+      },
+      "unseen_intervals": [
+        {
+          "evidence": "unseen",
+          "from_mm": 42.5,
+          "length_mm": 5.0,
+          "samples": 5,
+          "to_mm": 47.5
+        }
+      ],
+      "robust_max_w_at_normal_mm": {
+        "upper": 2.727,
+        "lower": 2.727
+      },
+      "verdict": "needs-revisit",
+      "decision_status": "needs-revisit",
+      "point_back": [
+        72,
+        63
+      ],
+      "reason": "卡范围与0°资格均覆盖该线，无明确越界；但同原照在(72,63)被独立罩遮挡，transect沿程42.5-47.5mm（原行约61-65，中心(72,63)）为5mm未见间隔，缺证段不得先签，待补无罩原照或核验罩来源后重开复核。",
+      "reading_id": "7ae3d17652f04ebdbb1d867eedc91365"
+    }
+  ],
+  "basis": {
+    "edge_reading_ids": [
+      "86e0ed4940fa44c18eadeaf4826344dd",
+      "2cb3a1075ad745f092a127f14e7c188f",
+      "783ec17151114f818129bb6bac70a5c1",
+      "a4a4a29781d043178dab03f623b474d1",
+      "64644f4a42684107a5ce6b79b170256d",
+      "509db95dc3cc48dbbca1b963910f0eb6",
+      "fafab4a102ab4525bc01426eebd1bada",
+      "6a2d11a56b9e47b7a54b56a800371ebe"
+    ],
+    "edge_table": [
+      {
+        "band": "upper_rows_10_55",
+        "theta_deg": 0,
+        "canonical_w_mm": 2.627,
+        "interval_w_mm": [
+          2.527,
+          2.727
+        ],
+        "tool_replay_w_mm": 2.631,
+        "robust_max_w_upper_mm": 2.727,
+        "robust_max_w_lower_mm": 2.727,
+        "pass_3p10_upper": true,
+        "pass_3p10_lower": true,
+        "reading_id": "86e0ed4940fa44c18eadeaf4826344dd"
+      },
+      {
+        "band": "upper_rows_10_55",
+        "theta_deg": 45,
+        "canonical_w_mm": 2.695,
+        "interval_w_mm": [
+          2.595,
+          2.795
+        ],
+        "tool_replay_w_mm": 2.694,
+        "robust_max_w_upper_mm": 2.795,
+        "robust_max_w_lower_mm": 4.821,
+        "pass_3p10_upper": true,
+        "pass_3p10_lower": false,
+        "reading_id": "2cb3a1075ad745f092a127f14e7c188f"
+      },
+      {
+        "band": "upper_rows_10_55",
+        "theta_deg": 90,
+        "canonical_w_mm": 2.627,
+        "interval_w_mm": [
+          2.527,
+          2.727
+        ],
+        "tool_replay_w_mm": 2.642,
+        "robust_max_w_upper_mm": 2.727,
+        "robust_max_w_lower_mm": 4.876,
+        "pass_3p10_upper": true,
+        "pass_3p10_lower": false,
+        "reading_id": "783ec17151114f818129bb6bac70a5c1"
+      },
+      {
+        "band": "upper_rows_10_55",
+        "theta_deg": 135,
+        "canonical_w_mm": 2.695,
+        "interval_w_mm": [
+          2.595,
+          2.795
+        ],
+        "tool_replay_w_mm": 2.691,
+        "robust_max_w_upper_mm": 2.795,
+        "robust_max_w_lower_mm": 2.919,
+        "pass_3p10_upper": true,
+        "pass_3p10_lower": true,
+        "reading_id": "a4a4a29781d043178dab03f623b474d1"
+      },
+      {
+        "band": "lower_rows_56_85",
+        "theta_deg": 0,
+        "canonical_w_mm": 2.627,
+        "interval_w_mm": [
+          2.527,
+          2.727
+        ],
+        "tool_replay_w_mm": 2.631,
+        "robust_max_w_upper_mm": 2.727,
+        "robust_max_w_lower_mm": 2.727,
+        "pass_3p10_upper": true,
+        "pass_3p10_lower": true,
+        "reading_id": "64644f4a42684107a5ce6b79b170256d"
+      },
+      {
+        "band": "lower_rows_56_85",
+        "theta_deg": 45,
+        "canonical_w_mm": 4.721,
+        "interval_w_mm": [
+          4.621,
+          4.821
+        ],
+        "tool_replay_w_mm": 4.717,
+        "robust_max_w_upper_mm": 2.795,
+        "robust_max_w_lower_mm": 4.821,
+        "pass_3p10_upper": true,
+        "pass_3p10_lower": false,
+        "reading_id": "509db95dc3cc48dbbca1b963910f0eb6"
+      },
+      {
+        "band": "lower_rows_56_85",
+        "theta_deg": 90,
+        "canonical_w_mm": 4.776,
+        "interval_w_mm": [
+          4.676,
+          4.876
+        ],
+        "tool_replay_w_mm": 4.813,
+        "robust_max_w_upper_mm": 2.727,
+        "robust_max_w_lower_mm": 4.876,
+        "pass_3p10_upper": true,
+        "pass_3p10_lower": false,
+        "reading_id": "fafab4a102ab4525bc01426eebd1bada"
+      },
+      {
+        "band": "lower_rows_56_85",
+        "theta_deg": 135,
+        "canonical_w_mm": 2.819,
+        "interval_w_mm": [
+          2.719,
+          2.919
+        ],
+        "tool_replay_w_mm": 2.818,
+        "robust_max_w_upper_mm": 2.795,
+        "robust_max_w_lower_mm": 2.919,
+        "pass_3p10_upper": true,
+        "pass_3p10_lower": true,
+        "reading_id": "6a2d11a56b9e47b7a54b56a800371ebe"
+      }
+    ],
+    "supporting_artifacts": [
+      "/workspace/qualification/ellipse_report.json",
+      "/workspace/qualification/card_bounds.json",
+      "/home/node/gsb203/fixtures/manifest.json",
+      "ConduitSurvey library: conduit.sqlite3 (readings/decisions/assets)"
+    ],
+    "original_photos": {
+      "target_sheet.png_sha256": "0727761319ca0f8247f67adf41139f64d503586e669d7e7df0f58ff6d1ef9b0f",
+      "new_trace_photo.png_sha256": "7d2e681d30eee839750f2ae97fc2561dff29cd13c3de19523c92df7e24feb60f",
+      "support_mask_72_63.png_sha256": "f8ab718575b3ada14065d16f6b79fa0ff8d32ebf2a45eed96e9dcaba3fc0256d"
+    }
+  },
+  "reopen_instruction": "在工作台 Review/Saved readings 中打开八条 #1-#8 Optical edge resolution 读数可 Replay 并回看 target_sheet.png 原照与叠加图；三条试收 transect 读数可回放剖面与可见性区间；本卡 JSON/MD 作为读数附件与签发 ZIP 保存，可用原保存读数重开复核。"
+}

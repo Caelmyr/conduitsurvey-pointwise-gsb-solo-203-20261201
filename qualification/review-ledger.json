@@ -1,0 +1,81 @@
+{
+  "card_id": "CS-RES-CARD-20314-01",
+  "card_reading_id": "ccf7df4c5eaa4572a115ff263bf0cac1",
+  "card_decision_id": "5d26a1df8a65460d939d177541bb6068",
+  "card_receipt_id": "73d515a886c64a26aadb872e1b19b130",
+  "card_archive_sha256": "88a12d6997127f3697fcdfb72569fdee33579b26078abdb4ad64032664d35be0",
+  "survey_pipe_id": "c98f588d8e8046de92ff69f3e4b60ff3",
+  "run_id": "730290407a3d41eabdb1e0e30058b622",
+  "captures": {
+    "target": "5a5b31868e1343468baa52ad5dec9111",
+    "new": "1f4b7a8788c34324b86bad615006b688",
+    "masked": "f732e37f5b6f410f8523c2cf6b21d135",
+    "mask_marker": "f6bcf518ab8e47e0b42df8cbb6649316"
+  },
+  "edge_readings": [
+    {
+      "index": 0,
+      "theta": 0,
+      "reading_id": "86e0ed4940fa44c18eadeaf4826344dd"
+    },
+    {
+      "index": 1,
+      "theta": 45,
+      "reading_id": "2cb3a1075ad745f092a127f14e7c188f"
+    },
+    {
+      "index": 2,
+      "theta": 90,
+      "reading_id": "783ec17151114f818129bb6bac70a5c1"
+    },
+    {
+      "index": 3,
+      "theta": 135,
+      "reading_id": "a4a4a29781d043178dab03f623b474d1"
+    },
+    {
+      "index": 4,
+      "theta": 0,
+      "reading_id": "64644f4a42684107a5ce6b79b170256d"
+    },
+    {
+      "index": 5,
+      "theta": 45,
+      "reading_id": "509db95dc3cc48dbbca1b963910f0eb6"
+    },
+    {
+      "index": 6,
+      "theta": 90,
+      "reading_id": "fafab4a102ab4525bc01426eebd1bada"
+    },
+    {
+      "index": 7,
+      "theta": 135,
+      "reading_id": "6a2d11a56b9e47b7a54b56a800371ebe"
+    }
+  ],
+  "trial_reviews": [
+    {
+      "key": "trial-A-clean",
+      "reading_id": "08f4ebdd2b9f4cb08bf9e3665bf3e0d4",
+      "decision_id": "2cc19433afce4e2ba0858dfa71ef618c",
+      "status": "confirmed"
+    },
+    {
+      "key": "trial-B-upper-oblique",
+      "reading_id": "e460b752395f4d2eb3c1c029039bb13e",
+      "decision_id": "048eee63eb2f4da494fd68e5f6949d10",
+      "status": "confirmed"
+    },
+    {
+      "key": "trial-A-masked",
+      "reading_id": "7ae3d17652f04ebdbb1d867eedc91365",
+      "decision_id": "9f4da6fcf0694503990991325c77061a",
+      "status": "needs-revisit"
+    }
+  ],
+  "artifacts": {
+    "card_json": "/workspace/qualification/card-CS-RES-CARD-20314-01.json",
+    "card_md": "/workspace/qualification/CARD-CS-RES-CARD-20314-01.md"
+  }
+}

@@ -6,7 +6,7 @@ const state = {
   surveys: [], tools: [], survey: null, capture: null, second: null,
   page: "workbench", tool: "joint-rows", layer: "original", shownSide: "first",
   point: null, drawing: false, points: [], secondPoints: [], result: null, url: null,
-  saved: null, receipt: null, options: {}, busy: false,
+  saved: null, receipt: null, options: {}, busy: false, multiCaptures: [],
 };
 
 const attr = value => String(value ?? "").replace(/[&<>"']/g, char => (
@@ -101,12 +101,15 @@ function display(value) {
 
 function table(columns, rows, coordinates = null) {
   if (!rows.length || !columns.length) return "";
+  const cellKind = coordinates?.kind === "cell-grid" || coordinates?.kind === "cell-darkening";
   const markup = rows.map(item => {
     const sample = coordinates?.kind === "trace-comparison" && Number.isFinite(item.sample)
       ? ` data-sample="${item.sample}" tabindex="0"` : "";
-    const point = coordinates?.kind !== "pipe-wall" && Number.isFinite(item.source_x) && Number.isFinite(item.source_y)
+    const point = coordinates?.kind !== "pipe-wall" && !cellKind && Number.isFinite(item.source_x) && Number.isFinite(item.source_y)
       ? ` data-points="${attr(JSON.stringify([item.source_x, item.source_y]))}" tabindex="0"` : "";
-    return `<tr${point}${sample}>${columns.map(key => `<td>${attr(display(item[key]))}</td>`).join("")}</tr>`;
+    const cell = cellKind && Number.isFinite(item.row) && Number.isFinite(item.column)
+      ? ` data-cell-row="${item.row}" data-cell-column="${item.column}" tabindex="0"` : "";
+    return `<tr${point}${sample}${cell}>${columns.map(key => `<td>${attr(display(item[key]))}</td>`).join("")}</tr>`;
   }).join("");
   return `<div class="table-frame"><table><thead><tr>${columns.map(key => `<th scope="col">${attr(label(key))}</th>`).join("")}</tr></thead><tbody>${markup}</tbody></table></div>`;
 }
@@ -131,7 +134,8 @@ function library() {
   return `<aside class="library" aria-label="Survey library">
     <div class="section-head"><h2>Inspection library</h2><button class="subtle" data-action="new-survey">New</button></div>
     <select id="survey-choice" aria-label="Survey">${selectEntries(state.surveys, survey?.id)}</select>
-    <div class="actions"><button data-action="open-demo">Training survey</button><button data-action="new-run">Add run</button></div>
+    <div class="actions"><button data-action="open-demo">Training survey</button>
+      <button data-action="open-cell-demo">Cell darkening trainer</button><button data-action="new-run">Add run</button></div>
     <div class="runs">${groups}</div>
   </aside>`;
 }
@@ -208,6 +212,53 @@ function stateOptions() {
   return state.options[state.tool] ||= {};
 }
 
+function isMulti(kind) {
+  return kind === "multi";
+}
+
+function multiCapturePanel(tool, local) {
+  const chosen = new Set(state.multiCaptures.length ? state.multiCaptures : shots().map(s => s.id));
+  const checkboxes = shots().filter(item => item.geometry.role !== "reference").map(item =>
+    `<label class="check-row"><input type="checkbox" data-multi-capture="${attr(item.id)}" ${chosen.has(item.id) ? "checked" : ""}>
+      <span>${attr(item.geometry.title)}</span></label>`).join("");
+  const gridChoices = (state.survey?.readings || [])
+    .filter(item => item.operation === "cell-grid-builder")
+    .map(item => `<option value="${attr(item.id)}"${selected(local.cell_grid_reading_id || "", item.id)}>${attr(item.title)}</option>`).join("");
+  const gridPicker = tool.key === "repeat-cell-darkening" ? `
+    <label><span class="label">Adopted cell grid</span>
+      <select data-option name="cell_grid_reading_id">
+        <option value="">Inline band settings below</option>${gridChoices}
+      </select></label>
+    <label><span class="label">New calibrated photograph</span>
+      <select data-option name="new_capture_id">${shots().map(s =>
+        `<option value="${attr(s.id)}"${selected(local.new_capture_id || "", s.id)}>${attr(s.geometry.title)}</option>`).join("")}
+      </select></label>` : "";
+  const builderHints = tool.key === "cell-grid-builder" ? `
+    <details class="hint-block" ${local.cellHintsOpen ? " open" : ""} id="cell-hints-panel">
+      <summary>Axial start offsets and legacy frames</summary>
+      <p class="field-hint">These arrays are merged into the request. Add the historical small frames here so the grid choice can keep each inside one complete cell.</p>
+      <label><span class="label">Axial offsets · mm (JSON array)</span>
+        <input data-option name="axial_offsets_json" value="${attr(local.axial_offsets_json ?? "[0, 1, 2, 3]")}"></label>
+      <label><span class="label">Legacy frames · JSON array</span>
+        <textarea data-option name="legacy_frames_json" placeholder='[{"name":"frame","station_from_mm":205.25,"station_to_mm":206.75,"angle_from_deg":358,"angle_to_deg":362}]'>${attr(local.legacy_frames_json ?? "")}</textarea></label>
+      <label><span class="label">Forced offset · mm (optional)</span>
+        <input data-option name="forced_offset_mm" value="${attr(local.forced_offset_mm ?? "")}"></label>
+    </details>` : "";
+  return `<div class="multi-panel"><p class="field-hint">Tick every old witness photograph${tool.key === "repeat-cell-darkening" ? " and the calibrated new photograph" : ""}.</p>
+    <div class="check-list">${checkboxes}</div>${gridPicker}${builderHints}</div>`;
+}
+
+function footprintRecall(tool) {
+  if (tool.key !== "repeat-footprints") return "";
+  const savedGrids = (state.survey?.readings || []).filter(item => item.operation === "cell-grid-builder");
+  if (!savedGrids.length) return "";
+  const optionsMarkup = savedGrids.map(item =>
+    `<option value="${attr(item.id)}">${attr(item.title)}</option>`).join("");
+  return `<div class="multi-panel"><label><span class="label">Recall an adopted cell grid</span>
+    <select data-grid-recall><option value="">Normal pixel footprints</option>${optionsMarkup}</select></label>
+    <p class="field-hint">Choosing a grid opens Repeat cell darkening on that saved grid, with lower and upper new-darkening bounds per cell.</p></div>`;
+}
+
 function toolPanel() {
   const tool = currentTool();
   if (!tool) return "";
@@ -226,6 +277,8 @@ function toolPanel() {
       ${tool.source === "pair" ? `<label><span class="label">Second photo</span><select id="second-choice">
         ${selectEntries(shots().filter(item => item.id !== state.capture && item.geometry.role !== "reference"),
           state.second, item => item.geometry.title)}</select></label>` : ""}
+      ${tool.source === "pair" ? footprintRecall(tool) : ""}
+      ${isMulti(tool.source) ? multiCapturePanel(tool, local) : ""}
       ${tool.source === "run" && capture ? `<label><span class="label">Coverage source</span>
         <select data-option name="coverage_source"><option value="run"${selected(local.coverage_source || "run", "run")}>Current run</option>
           <option value="photo"${selected(local.coverage_source, "photo")}>Current photo</option></select></label>` : ""}
@@ -240,7 +293,7 @@ function toolPanel() {
           <textarea data-option name="settingsJson" placeholder="{}">${attr(local.settingsJson || "")}</textarea>
         </label>
       </details>
-      <div class="actions summary-buttons"><button class="priority" data-action="preview"${!capture || state.busy ? " disabled" : ""}>Preview</button>
+      <div class="actions summary-buttons"><button class="priority" data-action="preview"${(!capture && !isMulti(tool.source)) || state.busy ? " disabled" : ""}>Preview</button>
         <button data-action="save-reading"${!state.result || state.busy ? " disabled" : ""}>Save</button></div>
     </div>
   </aside>`;
@@ -365,6 +418,7 @@ function render() {
       <h1>Inspect a pipe wall from its original images</h1>
       <p class="muted">Review station positions, measured wall support and repeat captures. Save findings with their original evidence.</p>
       <div class="actions"><button class="priority" data-action="open-demo">Open training survey</button>
+      <button data-action="open-cell-demo">Cell darkening trainer</button>
       <button data-action="new-survey">New survey</button>${state.surveys.length ? '<button data-action="show-library">Show surveys</button>' : ""}</div>
     </section>`;
     return;
@@ -469,12 +523,17 @@ function attachStage() {
   const saved = find("#saved-visual");
   if (saved) {
     saved.addEventListener("click", event => run(async () => {
-      if (["timeline", "trace-comparison"].includes(state.saved.coordinates.kind)) {
-        flash(state.saved.coordinates.kind === "timeline" ? "The timeline shows measured station intervals."
+      const kind = state.saved.coordinates.kind;
+      if (["timeline", "trace-comparison"].includes(kind)) {
+        flash(kind === "timeline" ? "The timeline shows measured station intervals."
           : "Select a sample in the table to verify its two original positions.");
         return;
       }
       const xy = getXY(event, saved);
+      if (kind === "cell-grid" || kind === "cell-darkening") {
+        await probeCell(xy[1], xy[0]);
+        return;
+      }
       await probeReading(xy);
     }));
   }
@@ -489,6 +548,21 @@ async function probeReading([x, y]) {
   const response = await json(surveyURL() + "/readings/" + code(id) + "/probe", raw);
   const element = find("#stored-point");
   if (element) element.textContent = pointText(response.point);
+}
+
+async function probeCell(row, column) {
+  const id = state.saved.id;
+  const response = await json(surveyURL() + "/readings/" + code(id) + "/probe", { row, column });
+  const point = response.point;
+  const witness = point.witnesses.map(w =>
+    `${w.capture} (${w.source_x}, ${w.source_y}) ${w.witness_mm2} mm²`).join(" / ") || "no pixel witness";
+  const dark = point.darkening
+    ? ` · ${point.darkening.verdict} · lower ${point.darkening.confirmed_lower_mm2} mm² · upper ${point.darkening.possible_upper_mm2} mm²`
+    : "";
+  const element = find("#stored-point");
+  if (element) {
+    element.textContent = `${point.cell} · ${display(point.station_mm)} mm · ${point.clock} · ${witness}${dark}`;
+  }
 }
 
 function editPanelOptions() {
@@ -515,9 +589,11 @@ function readOptions() {
   const tool = currentTool();
   const local = stateOptions();
   const args = {};
+  const stringOptions = new Set(["cell_grid_reading_id", "new_capture_id", "axial_offsets_json",
+    "legacy_frames_json", "settingsJson"]);
   for (const input of tool.options) {
     const value = local[input.key] ?? input.default;
-    if (value === "" || value === null || value === undefined) continue;
+    if (value === "" || value === null || undefined === value || stringOptions.has(input.key)) continue;
     const number = Number(value);
     if (!Number.isFinite(number)) throw new Error(input.label + " must be a number.");
     if (input.key.startsWith("window.")) (args.window ||= {})[input.key.slice(7)] = number;
@@ -543,11 +619,35 @@ function readOptions() {
     if (draw.length !== state.secondPoints.length) throw new Error("Make the same number of marks in both photos.");
     args.markers = draw.map((reference, i) => ({ reference, secondary: state.secondPoints[i] }));
   }
+  if (isMulti(tool.source)) {
+    if (local.axial_offsets_json) {
+      const offsets = parseSettings(`{"v":${local.axial_offsets_json}}`).v;
+      if (!Array.isArray(offsets) || !offsets.length) throw new Error("Axial offsets must be a JSON array of numbers.");
+      args.axial_offsets_mm = offsets;
+    }
+    if (local.legacy_frames_json && local.legacy_frames_json.trim()) {
+      const frames = parseSettings(`{"v":${local.legacy_frames_json}}`).v;
+      if (!Array.isArray(frames)) throw new Error("Legacy frames must be a JSON array.");
+      args.legacy_frames = frames;
+    }
+    if (local.forced_offset_mm !== "" && local.forced_offset_mm !== undefined && local.forced_offset_mm !== null) {
+      const forced = Number(local.forced_offset_mm);
+      if (!Number.isFinite(forced)) throw new Error("Forced offset must be a number.");
+      args.forced_offset_mm = forced;
+    }
+  }
   Object.assign(args, parseSettings(local.settingsJson || ""));
   const body = { operation: tool.key, capture_ids: [state.capture], args };
   if (tool.source === "pair") {
     if (!state.second || state.capture === state.second) throw new Error("Choose two different sources.");
     body.capture_ids.push(state.second);
+  }
+  if (isMulti(tool.source)) {
+    const ids = state.multiCaptures.length ? state.multiCaptures : shots().map(s => s.id);
+    if (ids.length < 2) throw new Error("Select at least two photographs for this cell tool.");
+    body.capture_ids = ids;
+    if (local.cell_grid_reading_id) args.cell_grid_reading_id = local.cell_grid_reading_id;
+    if (local.new_capture_id) args.new_capture_id = local.new_capture_id;
   }
   if (tool.source === "run" && local.coverage_source !== "photo") {
     body.run_id = baseShot().run_id;
@@ -586,6 +686,23 @@ async function startDemo() {
   state.saved = null;
   state.receipt = null;
   await reloadSurvey(result.survey.id);
+  await routeTo("workbench");
+}
+
+async function startCellDemo() {
+  const result = await json("/api/cell-demo", {});
+  await refreshLibrary();
+  state.capture = null;
+  state.saved = null;
+  state.receipt = null;
+  state.multiCaptures = [];
+  await reloadSurvey(result.survey.id);
+  state.tool = "cell-grid-builder";
+  // The builder registers historical witnesses only; the repeat photograph belongs to the darkening tool.
+  const firstRunId = result.survey.runs?.[0]?.id;
+  state.multiCaptures = shots()
+    .filter(s => !firstRunId || s.run_id === firstRunId)
+    .map(s => s.id);
   await routeTo("workbench");
 }
 
@@ -857,7 +974,7 @@ function notes() {
 }
 
 const actions = {
-  "open-demo": startDemo, "new-survey": makeSurvey, "new-run": makeRun,
+  "open-demo": startDemo, "open-cell-demo": startCellDemo, "new-survey": makeSurvey, "new-run": makeRun,
   "upload-capture": addPhoto, "add-marker": markPoint, "save-reading": saveReading,
   "cancel-dialog": () => dialogue.close(), "preview": preview, "review": review,
   "issue": issue, "receive": receive, "packet-probe": packetProbe, "replay": replay,
@@ -885,6 +1002,10 @@ document.addEventListener("click", event => {
     const point = JSON.parse(tableRow.dataset.points).map(Math.round);
     if (state.page === "saved") run(() => probeReading(point));
     else if (state.survey && stageCapture()) run(() => probeSource(point, stageCapture()));
+  }
+  const cellRow = event.target.closest("tr[data-cell-row]");
+  if (cellRow && state.page === "saved") {
+    run(() => probeCell(Number(cellRow.dataset.cellRow), Number(cellRow.dataset.cellColumn)));
   }
   if (!button) return;
   const { action, page, capture, layer, side, receipt, reading } = button.dataset;
@@ -923,9 +1044,29 @@ app.addEventListener("change", event => {
       await routeTo("workbench");
     });
   } else if (element.id === "tool-choice") {
-    state.tool = element.value; clearResult(); clearTrace(); render();
+    state.tool = element.value; clearResult(); clearTrace();
+    state.multiCaptures = shots().map(s => s.id);
+    render();
   } else if (element.id === "second-choice") {
     state.second = element.value; clearResult(); clearTrace(); render();
+  } else if (element.dataset.multiCapture) {
+    const id = element.dataset.multiCapture;
+    const set = new Set(state.multiCaptures.length ? state.multiCaptures : shots().map(s => s.id));
+    if (element.checked) set.add(id); else set.delete(id);
+    state.multiCaptures = [...set];
+    const save = find("[data-action=save-reading]");
+    if (save) save.disabled = true;
+  } else if (element.dataset.gridRecall !== undefined) {
+    const gridId = element.value;
+    if (gridId) {
+      state.tool = "repeat-cell-darkening";
+      state.multiCaptures = shots().map(s => s.id);
+      stateOptions().cell_grid_reading_id = gridId;
+      const repeatShots = shots().filter(s => s.run_id !== shots()[0]?.run_id);
+      stateOptions().new_capture_id = repeatShots[0]?.id || shots()[shots().length - 1]?.id || "";
+      clearResult(); clearTrace();
+    }
+    render();
   }
 });
 

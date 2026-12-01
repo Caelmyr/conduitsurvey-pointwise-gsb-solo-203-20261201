@@ -165,3 +165,12 @@ dialog .actions { margin-top: .4rem; justify-content: flex-end; }
   .reading-stack > :first-child { margin-bottom: .65rem; }
   .canvas-stage { padding: .4rem; }
 }
+
+.multi-panel { border: 1px solid var(--line); border-radius: 8px; padding: .6rem; background: #f7faf9; }
+.check-list { display: grid; gap: .35rem; max-height: 230px; overflow: auto; margin: .35rem 0; }
+.check-row { display: flex; align-items: center; gap: .5rem; font-size: .86rem; }
+.check-row input { min-width: 1.1rem; min-height: 1.1rem; }
+.hint-block { margin-top: .6rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.hint-block textarea { min-height: 84px; }
+tr[data-cell-row] { cursor: pointer; }
+tr[data-cell-row]:hover { background: var(--soft-teal); }

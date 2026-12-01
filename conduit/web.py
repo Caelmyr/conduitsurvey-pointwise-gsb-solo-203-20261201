@@ -107,6 +107,10 @@ def create_app(path=None):
     def demonstration():
         return jsonify(desk.demo())
 
+    @app.post("/api/cell-demo")
+    def cell_demonstration():
+        return jsonify(desk.cell_demo())
+
     @app.post("/api/field-kits")
     def kit_import():
         _, upload = packet_form("archive")

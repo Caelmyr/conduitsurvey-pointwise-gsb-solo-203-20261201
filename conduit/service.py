@@ -2,12 +2,13 @@
 
 import numpy as np
 
-from . import fieldkit, measure, packets, trace_compare, wallmap
+from . import cells, fieldkit, measure, packets, trace_compare, wallmap
 from .artifacts import arrays_in, result_assets, review_pdf, verify_attachments
+from .celldemo import CELL_DEMO_LABEL, built_in_cell_demo
 from .demo import DEMO_LABEL, built_in
 from .geometry import Placement
 from .imaging.render import inspection_view, png_bytes
-from .imaging.values import InputError, boolean, integer, mapping, now_iso, text_value
+from .imaging.values import InputError, boolean, integer, mapping, now_iso, text_value, value_range
 from .intake import Asset, decode_working, prepare_import, upload_bytes
 from .operations import lookup, request_data
 from .result import Source, Workspace, to_json
@@ -25,6 +26,11 @@ class Desk:
     def demo(self):
         pipe, prepared = built_in()
         key, created = self.library.create_demo(DEMO_LABEL, pipe, prepared)
+        return {"survey": self.library.get_pipe(key), "new": created}
+
+    def cell_demo(self):
+        pipe, prepared = built_in_cell_demo()
+        key, created = self.library.create_demo(CELL_DEMO_LABEL, pipe, prepared)
         return {"survey": self.library.get_pipe(key), "new": created}
 
     def survey(self, pipe):
@@ -127,9 +133,42 @@ class Desk:
     def measure(self, pipe_id, raw):
         tool, sources, run, args = request_data(raw)
         pipe = self.library.get_pipe(pipe_id)
+        grid_id = args.get("cell_grid_reading_id")
+        if tool.key == "repeat-cell-darkening" and grid_id:
+            result = self._saved_grid_darkening(pipe, grid_id, sources, args)
+            loaded_sources = [self.capture(pipe_id, key) for key in sources]
+            ctx = Workspace(pipe, loaded_sources, [], args)
+            return pipe, ctx, tool, result
         ctx = self.context(pipe, tool, sources, run, args)
         result = tool.function(ctx)
         return pipe, ctx, tool, result
+
+    def _saved_grid_darkening(self, pipe, grid_id, captures, args):
+        grid_reading = self.library.reading(pipe["id"], grid_id)
+        band, layout = cells.band_layout_from_reading(grid_reading)
+        sources = [
+            item if isinstance(item, Source) else self.capture(pipe["id"], item)
+            for item in captures
+        ]
+        loaded = {item.id: item for item in sources}
+        old_capture_ids = [row["id"] for row in grid_reading["sources"]]
+        missing = [key for key in old_capture_ids if key not in loaded]
+        if missing:
+            raise InputError("Select every old witness photograph named by the saved cell grid.")
+        old_sources = [loaded[key] for key in old_capture_ids]
+        new_id = args.get("new_capture_id") or sources[-1].id
+        if new_id in old_capture_ids:
+            raise InputError("The new calibrated photograph must not be one of the old grid witnesses.")
+        new_source = loaded.get(new_id)
+        if new_source is None:
+            raise InputError("Select the new calibrated photograph as one of the captures.")
+        threshold = value_range(args.get("dark_threshold", cells.DARK_THRESHOLD),
+                                "Linear dark threshold", .001, 1)
+        ctx = Workspace(pipe, [*old_sources, new_source], [], args)
+        return cells.darkening_reading(
+            ctx, grid_band=band, grid_layout=layout, old_sources=old_sources, threshold=threshold,
+            grid_title=grid_reading["title"], grid_reading_id=grid_id,
+        )
 
     @staticmethod
     def visual(result):
@@ -195,8 +234,13 @@ class Desk:
         reading = self.reading(pipe_id, key)
         pipe = self.library.get_pipe(pipe_id)
         tool = lookup(reading["operation"])
-        ctx = self.context(pipe, tool, reading["capture_ids"], None, reading["args"], frozen=True)
-        result = tool.function(ctx)
+        grid_id = reading["args"].get("cell_grid_reading_id")
+        if tool.key == "repeat-cell-darkening" and grid_id:
+            sources = [self.capture(pipe_id, capture_id) for capture_id in reading["capture_ids"]]
+            result = self._saved_grid_darkening(pipe, grid_id, sources, reading["args"])
+        else:
+            ctx = self.context(pipe, tool, reading["capture_ids"], None, reading["args"], frozen=True)
+            result = tool.function(ctx)
         new = result.public(table_limit=256)
         checks = {}
         for field in ("summary", "rows", "coordinates", "extra"):
@@ -214,6 +258,9 @@ class Desk:
         reading = self.reading(pipe_id, key)
         fields = mapping(raw, "Point witness")
         info = reading["coordinates"]
+        if info.get("kind") in ("cell-grid", "cell-darkening"):
+            asset = self.reading_file(pipe_id, key, "planes.npz")
+            return cells.cell_witness(reading, arrays_in(asset.raw), fields)
         if info.get("kind") == "pipe-wall":
             asset = self.reading_file(pipe_id, key, "planes.npz")
             return wallmap.point_witness(reading, arrays_in(asset.raw), fields)

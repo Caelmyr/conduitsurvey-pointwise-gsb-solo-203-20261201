@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import acquisition, calibration, measure, trace_compare, wallmap
+from . import acquisition, calibration, cells, measure, trace_compare, wallmap
 from .imaging import colour, contours, optical_quality, quality, registration, texture
 from .imaging.render import histogram_review, result_image
 from .imaging.values import InputError, mapping, record_id, sequence
@@ -168,6 +168,15 @@ ALIGN_OPTIONS = (
     O("shift_y", "Move second photo vertically · px", 0),
     O("marker_tolerance_px", "Marker tolerance · px", 2),
 )
+CELL_BAND_OPTIONS = (
+    O("band_start_mm", "Band first station · mm", 200),
+    O("band_end_mm", "Band last station · mm", 216),
+    O("band_begin_deg", "Band beginning clock · °", 358),
+    O("band_sweep_deg", "Band clockwise sweep · °", 4),
+    O("cell_width_mm", "Cell axial width · mm", 4),
+    O("cell_angle_deg", "Cell clock width · °", 4),
+    O("dark_threshold", "Linear dark threshold", .30),
+)
 CATALOG = {}
 for tool in (
     Tool("acquisition-ledger", "Run acquisition ledger", "Pipe wall", "run", "wall",
@@ -186,6 +195,10 @@ for tool in (
     Tool("repeat-footprints", "Repeat change footprints", "Repeat inspection", "pair", "wall",
          (*WALL_OPTIONS, O("channel_change_codes", "Minimum code change", 18),
           O("minimum_component_cells", "Smallest changed footprint", 4)), acquisition.repeat_extent),
+    Tool("cell-grid-builder", "Adopted wall cell grid", "Pipe wall", "multi", "wall",
+         CELL_BAND_OPTIONS, cells.builder_reading),
+    Tool("repeat-cell-darkening", "Repeat cell darkening", "Repeat inspection", "multi", "wall",
+         CELL_BAND_OPTIONS, cells.darkening_dispatch),
     Tool("wall-coverage", "Wall coverage", "Pipe wall", "run", "wall", WALL_OPTIONS, wallmap.wall_coverage),
     Tool("support-spans", "Longitudinal support", "Pipe wall", "run", "wall",
          (*WALL_OPTIONS, O("minimum_arc_fraction", "Required fraction of arc", .5)), wallmap.support_spans),
@@ -248,11 +261,15 @@ def lookup(code):
 def request_data(raw):
     body = mapping(raw, "Measurement request")
     tool = lookup(body.get("operation"))
-    captures = [record_id(x, "capture") for x in sequence(body.get("capture_ids", []), "Source photographs", 0, 2)]
+    captures = [record_id(x, "capture") for x in sequence(body.get("capture_ids", []), "Source photographs", 0, 6)]
     if len(set(captures)) != len(captures):
         raise InputError("Choose distinct source photographs.")
-    if tool.source != "run" and len(captures) != (1 if tool.source == "single" else 2):
-        raise InputError(f"{tool.title} needs {'two' if tool.source == 'pair' else 'one'} source photographs.")
+    if tool.source == "single" and len(captures) != 1:
+        raise InputError(f"{tool.title} needs one source photograph.")
+    if tool.source == "pair" and len(captures) != 2:
+        raise InputError(f"{tool.title} needs two source photographs.")
+    if tool.source == "multi" and not 2 <= len(captures) <= 6:
+        raise InputError(f"{tool.title} needs the old witness photographs and the new calibrated photograph.")
     if tool.source == "run" and len(captures) > 1:
         raise InputError("Choose one source photograph or a complete run.")
     run = body.get("run_id")

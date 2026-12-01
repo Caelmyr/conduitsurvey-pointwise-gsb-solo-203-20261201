@@ -89,6 +89,7 @@ class Workspace:
     sources: list
     runs: list
     args: dict
+    loader: object = None
 
     @property
     def source(self):

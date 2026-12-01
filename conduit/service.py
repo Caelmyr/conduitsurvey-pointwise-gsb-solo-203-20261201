@@ -122,7 +122,15 @@ class Desk:
             params = self.defaults(tool, sources, params)
         if tool.key == "source-marks" and not frozen:
             params["marker_snapshot"] = [m for m in pipe["markers"] if m["capture_id"] == sources[0].id]
-        return Workspace(pipe, sources, list(chosen_runs.values()), params)
+        loader = None
+        if tool.key in ("joint-review", "joint-repeat"):
+            survey_id = pipe["id"]
+
+            def loader(pipe_or_id, item=None):
+                if item is not None:
+                    return self.load_source(pipe_or_id, item)
+                return self.reading(survey_id, pipe_or_id)
+        return Workspace(pipe, sources, list(chosen_runs.values()), params, loader)
 
     def measure(self, pipe_id, raw):
         tool, sources, run, args = request_data(raw)

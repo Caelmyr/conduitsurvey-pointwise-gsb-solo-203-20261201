@@ -185,7 +185,8 @@ function toolSelector() {
 }
 
 function isDrawable(kind) {
-  return ["polygon", "trace", "markers", "markers-polygon", "reference-edge", "dimension-points", "scale-spans"].includes(kind);
+  return ["polygon", "trace", "markers", "markers-polygon", "reference-edge",
+    "dimension-points", "scale-spans", "joint-points"].includes(kind);
 }
 
 function drawingHelp(kind) {
@@ -197,6 +198,7 @@ function drawingHelp(kind) {
     "reference-edge": "Mark the two ends of the edge on the original reference photo.",
     "dimension-points": "Click two or more wall positions to measure the spans.",
     "scale-spans": "Enter the independently measured length and endpoint pairs below.",
+    "joint-points": "Click the joint at the chosen clock, then the fixed sleeve shoulder at the same clock.",
   })[kind] || "";
 }
 
@@ -213,12 +215,21 @@ function toolPanel() {
   if (!tool) return "";
   const local = stateOptions();
   const capture = baseShot();
+  const jointSheets = state.survey?.readings.filter(item => item.operation === "joint-review") || [];
+  if (tool.key === "joint-repeat" && jointSheets.length &&
+      !jointSheets.some(item => item.id === local.review_reading_id)) {
+    local.review_reading_id = jointSheets[0].id;
+  }
   const fields = tool.options.map(option => fieldHtml(option.key, option.label,
     local[option.key] ?? option.default ?? "", 'type="number" step="any" data-option')).join("");
   const model = tool.input.includes("marker") ? `<label><span class="label">Alignment model</span>
     <select data-option name="model">${["translation", "rigid", "affine"].map(name =>
     `<option${selected(local.model || "translation", name)}>${name}</option>`).join("")}</select></label>` : "";
   const sizeInput = tool.input === "scale-spans" ? '<p class="field-hint">Use Additional settings to enter measured spans. The training photo supplies example spans when this field is empty.</p>' : "";
+  const reviewPicker = tool.key === "joint-repeat" ? `<label><span class="label">Joint review sheet</span>
+    <select data-option name="review_reading_id">${selectEntries(state.survey.readings.filter(item => item.operation === "joint-review"),
+      local.review_reading_id || state.survey.readings.find(item => item.operation === "joint-review")?.id || "",
+      item => item.title)}</select></label>` : "";
   return `<aside class="card tool-panel" aria-label="Measurement controls">
     <div class="card-title"><h2>Measurement</h2></div>
     <div class="card-body">
@@ -233,6 +244,7 @@ function toolPanel() {
         <div class="actions"><button data-action="drawing" aria-pressed="${state.drawing}">${state.drawing ? "Draw active" : "Draw on photo"}</button>
           <button class="subtle" data-action="clear-points">Clear</button><span class="muted" id="point-count"></span></div>` : ""}
       ${sizeInput}
+      ${reviewPicker}
       <details ${local.parametersOpen ? " open" : ""} id="options-panel">
         <summary>Additional settings</summary>
         ${model}${fields ? `<div class="grid">${fields}</div>` : ""}
@@ -529,6 +541,9 @@ function readOptions() {
     if (["polygon", "markers-polygon"].includes(tool.input)) {
       if (draw.length < 3) throw new Error("A region needs three or more source points.");
       args.points = draw;
+    } else if (tool.input === "joint-points") {
+      if (draw.length !== 2) throw new Error("Click one joint point and one sleeve-shoulder point at the same clock.");
+      args.points = draw;
     } else if (tool.input === "trace") {
       if (draw.length < 2) throw new Error("A trace needs two or more source points.");
       args.trace = draw;
@@ -542,6 +557,10 @@ function readOptions() {
   if (tool.input === "markers" && (draw.length || state.secondPoints.length)) {
     if (draw.length !== state.secondPoints.length) throw new Error("Make the same number of marks in both photos.");
     args.markers = draw.map((reference, i) => ({ reference, secondary: state.secondPoints[i] }));
+  }
+  if (tool.key === "joint-repeat") {
+    if (!local.review_reading_id) throw new Error("Choose the saved joint review sheet to repeat.");
+    args.review_reading_id = local.review_reading_id;
   }
   Object.assign(args, parseSettings(local.settingsJson || ""));
   const body = { operation: tool.key, capture_ids: [state.capture], args };
@@ -594,14 +613,16 @@ async function preview() {
   state.busy = true;
   render();
   try {
-    const first = json(surveyURL() + "/preview", body);
-    const second = request(surveyURL() + "/preview-image", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    }).then(response => response.blob());
-    const [result, image] = await Promise.all([first, second]);
+    const result = await json(surveyURL() + "/preview", body);
     clearResult();
     state.result = result;
-    state.url = URL.createObjectURL(image);
+    state.url = null;
+    if (result.has_visual) {
+      const response = await request(surveyURL() + "/preview-image", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      state.url = URL.createObjectURL(await response.blob());
+    }
   } finally {
     state.busy = false;
     render();

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import acquisition, calibration, measure, trace_compare, wallmap
+from . import acquisition, calibration, joint_review, measure, trace_compare, wallmap
 from .imaging import colour, contours, optical_quality, quality, registration, texture
 from .imaging.render import histogram_review, result_image
 from .imaging.values import InputError, mapping, record_id, sequence
@@ -193,6 +193,14 @@ for tool in (
          (*WALL_OPTIONS, O("station_mm", "Section station · mm", None)), wallmap.clock_section),
     Tool("repeat-transect", "Repeat wall transect", "Repeat inspection", "pair", "trace",
          (O("sample_pitch_mm", "Sample pitch · mm", None),), trace_compare.compare_trace),
+    Tool("joint-review", "Joint cross-section review", "Surface examination", "single", "joint-points",
+         (O("station_start_mm", "First station · mm", 611), O("station_end_mm", "Last station · mm", 642),
+          O("clock_start_deg", "First clock · °", 318), O("clock_end_deg", "Last clock · °", 356),
+          O("clock_step_deg", "Clock step · °", 2), O("minimum_notch", "Minimum light drop", .021),
+          O("shoulder_mm", "Evidence shoulder spacing · mm", 2.8),
+          O("continuity_jump_mm", "Continuity jump · mm", 2)), joint_review.joint_review),
+    Tool("joint-repeat", "Repeat joint displacement", "Repeat inspection", "single", "none", (),
+         joint_review.repeat_review_entry),
     Tool("repeat-support", "Repeat support", "Repeat inspection", "pair", "wall",
          WALL_OPTIONS, wallmap.replay_neighbourhood),
     Tool("repeat-colour", "Repeat wall colour", "Repeat inspection", "pair", "wall",
